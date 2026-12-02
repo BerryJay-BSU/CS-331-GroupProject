@@ -1,0 +1,227 @@
+<!-- ALL TODOs ARE FOR onsubmit OR onclick ONCE app.js IS COMPLETE UNLESS OTHERWISE SPECIFIED-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C-Smooth LLC - RBAC Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- HEADER & NAVBAR -->
+  <header>
+    <div class="logo">
+      <span class="logo-badge">C</span>
+      <div class="logo-text-group">
+        <h1>C-Smooth LLC</h1>
+        <small>Role-Based Access Control</small>
+      </div>
+    </div>
+    <div class="user-status-bar" id="userStatusBar">
+      <span class="status-indicator">● Signed Out</span>
+      <span class="status-muted-text">Please log in</span>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-container">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <nav class="sidebar">
+      <button class="nav-btn active" data-tab="tab-auth">Authentication</button>
+      <button class="nav-btn" data-tab="tab-resources">Data & Resources</button>
+      <button class="nav-btn nav-hidden" data-tab="tab-users">User Management</button>
+      <button class="nav-btn nav-hidden" data-tab="tab-roles">Role & Permissions</button>
+      <button class="nav-btn nav-hidden" data-tab="tab-logs">Audit Logs</button>
+    </nav>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area">
+
+      <!-- ALERT BAR -->
+      <div id="alertBox" class="alert error" style="display:none;"></div>
+
+      <!-- TAB 1: AUTHENTICATION -->
+      <section id="tab-auth" class="tab-pane active">
+        <div class="card">
+          <h2>Authentication & Session</h2>
+          <p class="section-desc">
+            Sign in with demo credentials to establish standard, developer, or administrative RBAC session contexts.
+          </p>
+
+          <div id="authSignedOutState">
+            <!--TODO--><form id="loginForm">
+              <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="e.g. admin_demo" required>
+              </div>
+              <div class="form-group">
+                <label for="password">Demo Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <!-- TODO: THIS WILL BE CHANGED ONCE THE PASSWORD HASHING IS DONE-->
+            <div class="demo-credentials-section">
+              <p class="demo-heading">QUICK DEMO CREDENTIALS</p>
+              <div class="demo-chip-list">
+                <!--TODO--><div class="demo-chip">
+                  <strong>admin_demo</strong> (Admin)<br>
+                  <small>Pass: AdminDemo331!</small>
+                </div>
+                <!--TODO--><div class="demo-chip">
+                  <strong>developer_demo</strong> (Developer)<br>
+                  <small>Pass: DeveloperDemo331!</small>
+                </div>
+                <!--TODO--><div class="demo-chip">
+                  <strong>user_demo</strong> (User)<br>
+                  <small>Pass: UserDemo331!</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="authSignedInState" class="hidden-state">
+            <div class="card session-profile-card">
+              <h3>Active Session Profile</h3>
+              <p><strong>Username:</strong> <span id="sessUsername">-</span></p>
+              <p><strong>User ID:</strong> <span id="sessUserId">-</span></p>
+              <p><strong>Assigned Role:</strong> <span id="sessRole" class="badge badge-admin">-</span></p>
+              <p><strong>Active Permissions:</strong></p>
+              <div id="sessPermissions" class="perm-tag-list mt-half"></div>
+            </div>
+           <!--TODO--><button class="btn btn-danger">Sign Out</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RESOURCES -->
+      <section id="tab-resources" class="tab-pane">
+        <div class="card">
+          <h2>Protected Data Resources</h2>
+          <p class="section-desc">
+            Access and modify internal resources based on assigned permission grants (<code>general.view</code>, <code>general.edit</code>, <code>staff.view</code>, <code>staff.edit</code>).
+          </p>
+
+          <div id="resourceGrid" class="resource-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: USER MANAGEMENT -->
+      <section id="tab-users" class="tab-pane">
+        <div class="card">
+          <h2>User Account Administration</h2>
+          <p class="section-desc">
+            Manage internal user accounts and reassign security roles (Requires <code>users.manage</code>).
+          </p>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Assigned Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+
+          <hr class="divider">
+
+          <h3>Create User Account</h3>
+          <!--TODO--><form id="createUserForm" class="form-constrained">
+            <div class="form-group">
+              <label for="newUsername">Username</label>
+              <input type="text" id="newUsername" required placeholder="new_employee">
+            </div>
+            <div class="form-group">
+              <label for="newPassword">Demo Password</label>
+              <input type="text" id="newPassword" required placeholder="Pass123!">
+            </div>
+            <div class="form-group">
+              <label for="newUserRole">Role</label>
+              <select id="newUserRole" required></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create User Account</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: ROLES & PERMISSIONS -->
+      <section id="tab-roles" class="tab-pane">
+        <div class="card">
+          <h2>Role & Permission Administration</h2>
+          <p class="section-desc">
+            Configure access control matrix and define custom roles (Requires <code>roles.manage</code>).
+          </p>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Role ID</th>
+                  <th>Role Name</th>
+                  <th>Granted Permissions</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rolesTableBody"></tbody>
+            </table>
+          </div>
+
+          <hr class="divider">
+
+          <h3>Create Custom Role</h3>
+          <!--TODO--><form id="createRoleForm" class="form-constrained-wide">
+            <div class="form-group">
+              <label for="newRoleName">Role Name</label>
+              <input type="text" id="newRoleName" required placeholder="Auditor">
+            </div>
+            <div class="form-group">
+              <label>Assign Catalog Permissions</label>
+              <div id="newRolePermissionsList" class="checkbox-group"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Role</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: AUDIT LOGS -->
+      <section id="tab-logs" class="tab-pane">
+        <div class="card">
+          <h2>Security Audit Logging (log.txt)</h2>
+          <div id="auditLogBox" class="log-box"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- EDIT ROLE MODAL -->
+  <div id="editRoleModal" class="modal-overlay">
+    <div class="modal">
+      <h3>Edit Role Permissions</h3>
+      <p class="modal-desc">
+        Modifying permissions will immediately update access rights for all users assigned to this role.
+      </p>
+      <!--TODO--><form id="editRoleForm">
+        <input type="hidden" id="editRoleId">
+        <div class="form-group">
+          <label id="editRoleNameLabel" class="modal-role-label"></label>
+          <div id="editRolePermissionsList" class="checkbox-group mt-half"></div>
+        </div>
+        <div class="modal-actions">
+          <!--TODO--><button type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Permissions</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!--TODO: ADD <script> ONCE app.js IS COMPLETE-->
+</body>
+</html>

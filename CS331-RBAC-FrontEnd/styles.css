@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: ghostwhite;
+  --surface: white;
+  --border: lightgray;
+  --primary: royalblue;
+  --primary-hover: mediumblue;
+  --text-main: midnightblue;
+  --text-muted: slategray;
+  --success: mediumseagreen;
+  --danger: crimson;
+  --warning: darkorange;
+  --sidebar-w: 240px;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header & Status Bar */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-badge {
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  font-size: 1.1rem;
+}
+
+.logo-text-group h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.logo-text-group small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.user-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background: whitesmoke;
+  font-weight: 500;
+}
+
+.status-pill-logged-in {
+  background: mintcream;
+  color: darkgreen;
+}
+
+.status-muted-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Main Layout & Sidebar */
+.main-container {
+  display: flex;
+  flex: 1;
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nav-btn:hover {
+  background: ghostwhite;
+  color: var(--text-main);
+}
+
+.nav-btn.active {
+  background: aliceblue;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-hidden {
+  display: none !important;
+}

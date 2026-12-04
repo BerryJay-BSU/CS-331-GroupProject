@@ -50,7 +50,7 @@
           </p>
 
           <div id="authSignedOutState">
-            <!--TODO--><form id="loginForm">
+            <form id="loginForm" onsubmit="handleLogin(event)">
               <div class="form-group">
                 <label for="username">Username</label>
                 <input type="text" id="username" placeholder="e.g. admin_demo" required>
@@ -66,15 +66,15 @@
             <div class="demo-credentials-section">
               <p class="demo-heading">QUICK DEMO CREDENTIALS</p>
               <div class="demo-chip-list">
-                <!--TODO--><div class="demo-chip">
+                <div class="demo-chip" onclick="fillDemo('admin_demo', 'AdminDemo331!')">
                   <strong>admin_demo</strong> (Admin)<br>
                   <small>Pass: AdminDemo331!</small>
                 </div>
-                <!--TODO--><div class="demo-chip">
+                <div class="demo-chip" onclick="fillDemo('developer_demo', 'DeveloperDemo331!')">
                   <strong>developer_demo</strong> (Developer)<br>
                   <small>Pass: DeveloperDemo331!</small>
                 </div>
-                <!--TODO--><div class="demo-chip">
+                <div class="demo-chip" onclick="fillDemo('user_demo', 'UserDemo331!')">
                   <strong>user_demo</strong> (User)<br>
                   <small>Pass: UserDemo331!</small>
                 </div>
@@ -91,7 +91,7 @@
               <p><strong>Active Permissions:</strong></p>
               <div id="sessPermissions" class="perm-tag-list mt-half"></div>
             </div>
-           <!--TODO--><button class="btn btn-danger">Sign Out</button>
+           <button class="btn btn-danger" onclick="handleLogout()">Sign Out</button>
           </div>
         </div>
       </section>
@@ -133,7 +133,7 @@
           <hr class="divider">
 
           <h3>Create User Account</h3>
-          <!--TODO--><form id="createUserForm" class="form-constrained">
+          <form id="createUserForm" onsubmit="handleCreateUser(event)" class="form-constrained">
             <div class="form-group">
               <label for="newUsername">Username</label>
               <input type="text" id="newUsername" required placeholder="new_employee">
@@ -176,7 +176,7 @@
           <hr class="divider">
 
           <h3>Create Custom Role</h3>
-          <!--TODO--><form id="createRoleForm" class="form-constrained-wide">
+          <form id="createRoleForm" onsubmit="handleCreateRole(event)" class="form-constrained-wide">
             <div class="form-group">
               <label for="newRoleName">Role Name</label>
               <input type="text" id="newRoleName" required placeholder="Auditor">
@@ -208,20 +208,20 @@
       <p class="modal-desc">
         Modifying permissions will immediately update access rights for all users assigned to this role.
       </p>
-      <!--TODO--><form id="editRoleForm">
+      <form id="editRoleForm" onsubmit="handleSaveRolePermissions(event)">
         <input type="hidden" id="editRoleId">
         <div class="form-group">
           <label id="editRoleNameLabel" class="modal-role-label"></label>
           <div id="editRolePermissionsList" class="checkbox-group mt-half"></div>
         </div>
         <div class="modal-actions">
-          <!--TODO--><button type="button" class="btn btn-secondary">Cancel</button>
+          <!--TODO--><button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
           <button type="submit" class="btn btn-primary">Save Permissions</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!--TODO: ADD <script> ONCE app.js IS COMPLETE-->
+  <script src="app.js"></script>
 </body>
 </html>

@@ -316,3 +316,201 @@ function handleLogout() {
 
   renderAll();
 }
+
+// Resource Edits
+function showEditResource(id) {
+  document.getElementById(`resContentDisplay_${id}`).style.display = 'none';
+  document.getElementById(`resEditContainer_${id}`).style.display = 'block';
+  document.getElementById(`resEditBtn_${id}`).style.display = 'none';
+}
+
+function cancelEditResource(id) {
+  document.getElementById(`resContentDisplay_${id}`).style.display = 'block';
+  document.getElementById(`resEditContainer_${id}`).style.display = 'none';
+  const btn = document.getElementById(`resEditBtn_${id}`);
+  if (btn) btn.style.display = 'inline-flex';
+}
+
+function saveResource(id) {
+  const resource = resources.find(r => r.id === id);
+  if (!resource) return;
+
+  // Check both view and edit permissions
+  const perms = getUserPermissions(currentUser);
+  if (!perms.has(resource.viewPermission) || !perms.has(resource.editPermission)) {
+    logAction(currentUser.username, `Denied edit access to Resource ID ${id} (${resource.title}). Missing required permissions.`, 'DENIED');
+    showAlert('Access denied: You do not have permission to edit this resource.');
+    return;
+  }
+
+  const newText = document.getElementById(`resEditTextArea_${id}`).value;
+  resource.content = newText;
+  logAction(currentUser.username, `Updated content for Resource ID ${id} (${resource.title}).`);
+  cancelEditResource(id);
+  renderResourcesPane();
+}
+
+// User Administration
+function handleCreateUser(e) {
+  e.preventDefault();
+  if (!currentUser || !hasPermission('users.manage')) {
+    logAction(currentUser?.username || 'ANONYMOUS', 'Attempted to create user without users.manage permission.', 'DENIED');
+    showAlert('Access denied: Requires users.manage permission.');
+    return;
+  }
+
+  const username = document.getElementById('newUsername').value.trim();
+  const password = document.getElementById('newPassword').value.trim();
+  const roleId = parseInt(document.getElementById('newUserRole').value, 10);
+
+  if (users.some(u => u.username === username)) {
+    showAlert('Username already exists.');
+    return;
+  }
+
+  const newId = users.length ? Math.max(...users.map(u => u.id)) + 1 : 1;
+  const newUser = { id: newId, username, password, roleId };
+  users.push(newUser);
+
+  logAction(currentUser.username, `Created user account '${username}' (ID: ${newId}) assigned to Role ID ${roleId}.`);
+  document.getElementById('createUserForm').reset();
+  hideAlert();
+  renderUsersPane();
+}
+
+function handleAssignRole(userId, newRoleIdStr) {
+  if (!currentUser || !hasPermission('users.manage')) {
+    logAction(currentUser?.username || 'ANONYMOUS', `Attempted to change role for User ID ${userId} without users.manage permission.`, 'DENIED');
+    showAlert('Access denied: Requires users.manage permission.');
+    renderUsersPane();
+    return;
+  }
+
+  const newRoleId = parseInt(newRoleIdStr, 10);
+  const targetUser = users.find(u => u.id === userId);
+  const targetRole = roles.find(r => r.id === newRoleId);
+
+  if (targetUser && targetRole) {
+    targetUser.roleId = newRoleId;
+    logAction(currentUser.username, `Reassigned User '${targetUser.username}' (ID: ${userId}) to Role '${targetRole.name}' (ID: ${newRoleId}).`);
+    
+    // If updating current user's role, re-render header & perms immediately
+    if (currentUser.id === targetUser.id) {
+      renderHeaderStatus();
+      renderAuthPane();
+    }
+    renderUsersPane();
+    renderResourcesPane();
+  }
+}
+
+// Role Administration
+function handleCreateRole(e) {
+  e.preventDefault();
+  if (!currentUser || !hasPermission('roles.manage')) {
+    logAction(currentUser?.username || 'ANONYMOUS', 'Attempted to create role without roles.manage permission.', 'DENIED');
+    showAlert('Access denied: Requires roles.manage permission.');
+    return;
+  }
+
+  const name = document.getElementById('newRoleName').value.trim();
+  const checkedBoxes = document.querySelectorAll('input[name="newPerms"]:checked');
+  const selectedPerms = Array.from(checkedBoxes).map(cb => cb.value);
+
+  const newRoleId = roles.length ? Math.max(...roles.map(r => r.id)) + 1 : 1;
+  roles.push({ id: newRoleId, name, permissions: selectedPerms });
+
+  logAction(currentUser.username, `Created custom role '${name}' (ID: ${newRoleId}) with permissions: [${selectedPerms.join(', ')}].`);
+  document.getElementById('createRoleForm').reset();
+  hideAlert();
+  renderRolesPane();
+  renderUsersPane();
+}
+
+function openEditRoleModal(roleId) {
+  const role = roles.find(r => r.id === roleId);
+  if (!role) return;
+
+  document.getElementById('editRoleId').value = role.id;
+  document.getElementById('editRoleNameLabel').textContent = `Role: ${role.name}`;
+
+  const container = document.getElementById('editRolePermissionsList');
+  container.innerHTML = permissionsCatalog.map(p => {
+    const isChecked = role.permissions.includes(p.code);
+    return `
+      <label class="checkbox-item">
+        <input type="checkbox" name="editPerms" value="${p.code}" ${isChecked ? 'checked' : ''}>
+        <div>
+          <strong>${p.code}</strong><br>
+          <small style="color:var(--text-muted);">${escapeHtml(p.description)}</small>
+        </div>
+      </label>
+    `;
+  }).join('');
+
+  document.getElementById('editRoleModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('editRoleModal').style.display = 'none';
+}
+
+function handleSaveRolePermissions(e) {
+  e.preventDefault();
+  if (!currentUser || !hasPermission('roles.manage')) {
+    logAction(currentUser?.username || 'ANONYMOUS', 'Attempted to edit role permissions without roles.manage permission.', 'DENIED');
+    showAlert('Access denied: Requires roles.manage permission.');
+    closeModal();
+    return;
+  }
+
+  const roleId = parseInt(document.getElementById('editRoleId').value, 10);
+  const role = roles.find(r => r.id === roleId);
+
+  if (role) {
+    const checkedBoxes = document.querySelectorAll('input[name="editPerms"]:checked');
+    const selectedPerms = Array.from(checkedBoxes).map(cb => cb.value);
+    role.permissions = selectedPerms;
+
+    logAction(currentUser.username, `Updated permissions for Role '${role.name}' (ID: ${roleId}) to: [${selectedPerms.join(', ')}].`);
+    closeModal();
+    
+    // Refresh components relying on role permissions
+    if (currentUser.roleId === roleId) {
+      renderAuthPane();
+    }
+    renderRolesPane();
+    renderResourcesPane();
+  }
+}
+
+// Utility Helpers
+function showAlert(msg) {
+  const alertBox = document.getElementById('alertBox');
+  alertBox.textContent = msg;
+  alertBox.style.display = 'block';
+}
+
+function hideAlert() {
+  const alertBox = document.getElementById('alertBox');
+  alertBox.style.display = 'none';
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+
+function updateNavTabVisibility() {
+  const navBtns = document.querySelectorAll('.nav-btn');
+  navBtns.forEach(btn => {
+    const tabId = btn.getAttribute('data-tab');
+    if (tabId === 'tab-users' || tabId === 'tab-roles' || tabId === 'tab-logs') {
+      if (currentUser) {
+        btn.classList.remove('nav-hidden');
+      } else {
+        btn.classList.add('nav-hidden');
+      }
+    }
+  });
+}

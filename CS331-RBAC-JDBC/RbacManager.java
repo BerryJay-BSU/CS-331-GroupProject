@@ -49,7 +49,7 @@ public class RbacManager implements AutoCloseable {
     try (PreparedStatement stmt = connection.prepareStatement(query)) {
       stmt.setString(1, username);
       try (ResultSet results = stmt.executeQuery()) {
-        if (results.next() && results.getString("DemoPassword").equals(password)) {
+        if (results.next() && PasswordHasher.verify(password, results.getString("DemoPassword"))) {
           return Optional.of(readUser(results));
         }
         return Optional.empty();
@@ -148,7 +148,7 @@ public class RbacManager implements AutoCloseable {
 
   /** Requires both view and edit permissions, even when saving identical content. */
   public void updateResource(int actorId, int resourceId, String content) throws SQLException {
-    if (content == null) {
+    if (content == null || content.length() > 12000) {
       throw new IllegalArgumentException("Resource content is required.");
     }
     connection.setAutoCommit(false);
@@ -251,13 +251,14 @@ public class RbacManager implements AutoCloseable {
 
   public int createUser(int actorId, String username, String demoPassword, int roleId) throws SQLException {
     requirePermission(actorId, "users.manage");
-    if (username == null || username.isBlank() || demoPassword == null || demoPassword.isBlank()) {
-      throw new IllegalArgumentException("A username and demo password are required.");
-    }
+if (username == null || username.isBlank() || username.length() > 80 || demoPassword == null || demoPassword.isBlank() || demoPassword.length() > 1024) {
+  throw new IllegalArgumentException(
+      "A username and demo password are required.");
+}
     String query = "INSERT INTO UserAccount (Username, DemoPassword, RoleID) VALUES (?, ?, ?)";
     try (PreparedStatement stmt = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
       stmt.setString(1, username);
-      stmt.setString(2, demoPassword);
+      stmt.setString(2, PasswordHasher.hash(demoPassword));
       stmt.setInt(3, roleId);
       stmt.executeUpdate();
       return generatedId(stmt);
@@ -278,7 +279,7 @@ public class RbacManager implements AutoCloseable {
   /** Creating the role and adding its permission memberships is one transaction. */
   public int createRole(int actorId, String name, Collection<String> permissions) throws SQLException {
     requirePermission(actorId, "roles.manage");
-    if (name == null || name.isBlank()) {
+    if (name == null || name.isBlank() || name.length() > 80) {
       throw new IllegalArgumentException("A role name is required.");
     }
     Set<String> selected = new LinkedHashSet<>(permissions);

@@ -467,6 +467,10 @@ th {
   z-index: 1000;
 }
 
+.modal-overlay.active {
+  display: flex;
+}
+
 .modal {
   background: var(--surface);
   border-radius: 12px;

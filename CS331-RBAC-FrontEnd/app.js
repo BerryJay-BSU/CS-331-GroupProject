@@ -457,3 +457,26 @@ document.addEventListener('DOMContentLoaded', () => {
   setupNavigation();
   refreshState().catch(error => showAlert(error.message));
 });
+
+async function handleRefresh(button) {
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = 'Refreshing...';
+  hideAlert();
+
+  try {
+    await refreshState();
+    showAlert('Access and data refreshed.', false);
+  } catch (error) {
+    try {
+      await refreshState();
+    } catch {
+      // Preserve the original save error.
+    }
+    showAlert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}

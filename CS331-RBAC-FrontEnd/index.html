@@ -41,7 +41,7 @@
       <!-- REFRESH BUTTON & ALERT BAR -->
       <div style="margin-bottom: 12px;">
         <button type="button" class="btn btn-secondary btn-sm"
-                onclick="refreshState().catch(error => showAlert(error.message))">
+                onclick="handleRefresh(this)">
           Refresh access &amp; data
         </button>
       </div>

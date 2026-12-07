@@ -38,7 +38,13 @@
     <!-- CONTENT AREA -->
     <main class="content-area">
 
-      <!-- ALERT BAR -->
+      <!-- REFRESH BUTTON & ALERT BAR -->
+      <div style="margin-bottom: 12px;">
+        <button type="button" class="btn btn-secondary btn-sm"
+                onclick="refreshState().catch(error => showAlert(error.message))">
+          Refresh access &amp; data
+        </button>
+      </div>
       <div id="alertBox" class="alert error" style="display:none;"></div>
 
       <!-- TAB 1: AUTHENTICATION -->
@@ -53,11 +59,11 @@
             <form id="loginForm" onsubmit="handleLogin(event)">
               <div class="form-group">
                 <label for="username">Username</label>
-                <input type="text" id="username" placeholder="e.g. admin_demo" required>
+                <input type="text" id="username" maxlength="80" placeholder="e.g. admin_demo" required>
               </div>
               <div class="form-group">
                 <label for="password">Demo Password</label>
-                <input type="password" id="password" placeholder="••••••••" required>
+                <input type="password" id="password" maxlength="128" placeholder="••••••••" required>
               </div>
               <button type="submit" class="btn btn-primary btn-block">Sign In</button>
             </form>
@@ -136,11 +142,11 @@
           <form id="createUserForm" onsubmit="handleCreateUser(event)" class="form-constrained">
             <div class="form-group">
               <label for="newUsername">Username</label>
-              <input type="text" id="newUsername" required placeholder="new_employee">
+              <input type="text" id="newUsername" maxlength="80" required placeholder="new_employee">
             </div>
             <div class="form-group">
               <label for="newPassword">Demo Password</label>
-              <input type="text" id="newPassword" required placeholder="Pass123!">
+              <input type="text" id="newPassword" maxlength="128" required placeholder="Pass123!">
             </div>
             <div class="form-group">
               <label for="newUserRole">Role</label>
@@ -179,7 +185,7 @@
           <form id="createRoleForm" onsubmit="handleCreateRole(event)" class="form-constrained-wide">
             <div class="form-group">
               <label for="newRoleName">Role Name</label>
-              <input type="text" id="newRoleName" required placeholder="Auditor">
+              <input type="text" id="newRoleName" maxlength="80" required placeholder="Auditor">
             </div>
             <div class="form-group">
               <label>Assign Catalog Permissions</label>
@@ -194,6 +200,7 @@
       <section id="tab-logs" class="tab-pane">
         <div class="card">
           <h2>Security Audit Logging (log.txt)</h2>
+          <p class="section-desc">Showing the last 200 server events saved in log.txt; viewing requires roles.manage.</p>
           <div id="auditLogBox" class="log-box"></div>
         </div>
       </section>

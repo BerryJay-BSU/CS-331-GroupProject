@@ -257,15 +257,26 @@ function cancelEditResource(resourceId) {
 }
 
 async function saveResource(resourceId) {
-  const textarea = document.getElementById(`textarea-resource-${resourceId}`);
+  const textarea = document.getElementById(
+      `textarea-resource-${resourceId}`);
+
   if (!textarea) return;
 
   try {
-    await api(`/api/resources/${resourceId}`, 'PUT', { content: textarea.value });
+    await api(`/api/resources/${resourceId}`, 'PUT', {
+      content: textarea.value
+    });
+
     await refreshState();
   } catch (error) {
+    try {
+      await refreshState();
+    } catch {
+      // Keep the original save error available.
+    }
+
+    // Display after refreshing so it stays visible.
     showAlert(error.message);
-    await refreshState();
   }
 }
 

@@ -27,6 +27,13 @@ public class DatabaseConnection {
     if (username == null || username.isBlank() || password == null) {
       throw new SQLException("Set CS331_DB_USER and CS331_DB_PASSWORD before running the project.");
     }
-    return DriverManager.getConnection(url, username, password);
+    java.util.Properties settings = new java.util.Properties();
+
+    settings.setProperty("user", username);
+    settings.setProperty("password", password);
+    settings.setProperty("connectTimeout", "5000");
+    settings.setProperty("socketTimeout", "10000");
+
+    return DriverManager.getConnection(url, settings);  
   }
 }

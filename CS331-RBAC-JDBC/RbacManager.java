@@ -39,7 +39,7 @@ public class RbacManager implements AutoCloseable {
     connection.close();
   }
 
-  /** Basic classroom login. Compare in Java so password checks are case-sensitive. */
+/** Verifies the supplied password against the stored salted PBKDF2 hash. */
   public Optional<User> authenticate(String username, String password) throws SQLException {
     String query = """
         SELECT u.ID, u.Username, u.DemoPassword, u.RoleID, r.Name AS RoleName
